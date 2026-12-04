@@ -25,7 +25,7 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
     <section
       (touchstart)="onTouchStart($event)"
       (touchend)="onTouchEnd($event)"
-      class="relative w-full h-[calc(100dvh-4.0625rem)] overflow-hidden bg-[#070709] flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-3 sm:py-0">
+      class="relative w-full h-full overflow-hidden bg-[#070709] flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-3 sm:py-0">
 
       <!-- Subtle Tailwind Bottom Neon Glow (#210d41 + #6141ac, clipped so it never adds bottom scroll space) -->
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -43,17 +43,20 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
         <!-- LEFT VERTICAL PROGRESS RAIL -->
         <div class="flex flex-col items-center gap-2 sm:gap-3 shrink-0">
           <div
-            class="relative w-1 sm:w-1.5 h-44 sm:h-72 rounded-full bg-[#19191c] border border-white/10 overflow-hidden"
+            class="relative w-6 sm:w-7 h-44 sm:h-72 flex justify-center cursor-pointer"
             role="tablist"
             aria-label="Chapter progress">
-            <!-- Animated Active Neon Thumb -->
-            <div
-              class="absolute left-0 w-full rounded-full bg-[#6141ac] shadow-[0_0_12px_rgba(97,65,172,0.65)] transition-all duration-300 ease-out"
-              [style.height.%]="thumbHeightPercent()"
-              [style.top.%]="thumbTopPercent()">
+            <!-- Visual Rail Track -->
+            <div class="relative w-1 sm:w-1.5 h-full rounded-full bg-[#19191c] border border-white/10 overflow-hidden pointer-events-none">
+              <!-- Animated Active Neon Thumb -->
+              <div
+                class="absolute left-0 w-full rounded-full bg-[#6141ac] shadow-[0_0_12px_rgba(97,65,172,0.65)] transition-all duration-300 ease-out"
+                [style.height.%]="thumbHeightPercent()"
+                [style.top.%]="thumbTopPercent()">
+              </div>
             </div>
 
-            <!-- Clickable Invisible Segments -->
+            <!-- Clickable Invisible Segments (wider touch target) -->
             <div class="absolute inset-0 flex flex-col">
               @for (ch of chapters; track ch.number; let i = $index) {
                 <button
@@ -129,13 +132,27 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
               <!-- Bottom Action Row: Hint + Summary / Labs Buttons -->
               <div class="pt-4 sm:pt-6 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4">
 
-                <!-- Subtle Scroll Hint -->
+                <!-- Subtle Tappable Prev / Next Chapter Controls -->
                 <div class="flex items-center gap-2 text-[11px] font-mono text-silver-500">
-                  <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#6141ac]"></span>
+                  <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#6141ac] shrink-0"></span>
+                  @if (activeIndex() > 0) {
+                    <button
+                      type="button"
+                      (click)="goToChapter(activeIndex() - 1)"
+                      class="inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-white/5 hover:text-silver-200 transition-colors cursor-pointer active:scale-95">
+                      <span>&uarr; Ch {{ activeIndex() }}</span>
+                    </button>
+                  }
+                  @if (activeIndex() > 0 && activeIndex() < chapters.length - 1) {
+                    <span class="text-white/15">|</span>
+                  }
                   @if (activeIndex() < chapters.length - 1) {
-                    <span>Scroll down for Chapter {{ activeIndex() + 2 }} &darr;</span>
-                  } @else {
-                    <span>Scroll up to review previous chapters &uarr;</span>
+                    <button
+                      type="button"
+                      (click)="goToChapter(activeIndex() + 1)"
+                      class="inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-white/5 hover:text-silver-200 transition-colors cursor-pointer active:scale-95">
+                      <span>&darr; Ch {{ activeIndex() + 2 }}</span>
+                    </button>
                   }
                 </div>
 

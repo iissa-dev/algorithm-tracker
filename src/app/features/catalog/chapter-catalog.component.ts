@@ -88,14 +88,14 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
 
           <!-- CENTER CHAPTER CONTENT (Animates smoothly on scroll switch) -->
           @for (chapter of [currentChapter()]; track chapter.number) {
-            <div class="relative z-10 py-4 animate-chapter-enter">
+            <div class="relative z-10 py-1 sm:py-4 animate-chapter-enter">
 
-              <div class="space-y-3.5 sm:space-y-6">
+              <div class="space-y-2.5 sm:space-y-6">
 
               <!-- Chapter Number & Highlighted Title -->
-              <div class="space-y-2.5">
+              <div class="space-y-1.5 sm:space-y-2.5">
                 <div class="flex items-center gap-3">
-                  <h1 class="text-xl sm:text-3xl font-medium text-white tracking-tight">
+                  <h1 class="text-lg sm:text-3xl font-medium text-white tracking-tight">
                     Chapter {{ chapter.number }}
                   </h1>
                   <span class="text-xs font-arabic text-silver-500 hidden sm:inline">
@@ -104,25 +104,25 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
                 </div>
 
                 <div>
-                  <h2 class="inline-block border border-[#6141ac] bg-[#6141ac]/10 px-3 py-1 text-lg sm:text-2xl lg:text-[1.75rem] font-semibold text-white tracking-tight leading-snug">
+                  <h2 class="inline-block border border-[#6141ac] bg-[#6141ac]/10 px-2.5 py-0.5 sm:px-3 sm:py-1 text-base sm:text-2xl lg:text-[1.75rem] font-semibold text-white tracking-tight leading-snug">
                     {{ chapter.titleEn }}
                   </h2>
                 </div>
               </div>
 
               <!-- Chapter Description -->
-              <p class="text-sm sm:text-base text-[#c9d2dc] max-w-4xl leading-relaxed font-normal">
+              <p class="text-xs sm:text-base text-[#c9d2dc] max-w-4xl leading-relaxed font-normal">
                 {{ chapter.descriptionEn }}
               </p>
 
               <!-- Key Topics Covered -->
-              <div class="space-y-2.5 pt-1">
-                <span class="block text-[11px] font-mono text-silver-500 tracking-wide">
+              <div class="space-y-1.5 sm:space-y-2.5 pt-0.5 sm:pt-1">
+                <span class="block text-[10px] sm:text-[11px] font-mono text-silver-500 tracking-wide">
                   Key Topics Covered:
                 </span>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-1.5 sm:gap-2">
                   @for (topic of chapter.topics; track topic) {
-                    <span class="px-3.5 py-1.5 rounded-full bg-[#19191c] border border-white/10 hover:border-[#6141ac]/50 text-xs text-silver-200 transition-colors">
+                    <span class="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#19191c] border border-white/10 hover:border-[#6141ac]/50 text-[11px] sm:text-xs text-silver-200 transition-colors">
                       {{ topic }}
                     </span>
                   }
@@ -130,7 +130,7 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
               </div>
 
               <!-- Bottom Action Row: Hint + Summary / Labs Buttons -->
-              <div class="pt-4 sm:pt-6 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4">
+              <div class="pt-2 sm:pt-6 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
 
                 <!-- Subtle Tappable Prev / Next Chapter Controls -->
                 <div class="flex items-center gap-2 text-[11px] font-mono text-silver-500">

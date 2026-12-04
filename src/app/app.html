@@ -1,10 +1,11 @@
-<div class="min-h-screen bg-charcoal-950 text-silver-300 flex flex-col font-sans">
+<div class="min-h-screen bg-[#070709] text-zinc-200 flex flex-col font-sans">
 
   <!-- Navigation Header -->
-  <app-navbar></app-navbar>
+  <app-navbar class="sticky top-0 z-50 block w-full"></app-navbar>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-5">
+  <main
+    [class]="activeView() === 'chapters' ? 'flex-1 w-full' : 'flex-1 w-full px-3 sm:px-6 py-3 sm:py-4'">
 
     <!-- 1. CHAPTERS CATALOG VIEW -->
     @if (activeView() === 'chapters') {
@@ -23,72 +24,21 @@
 
     <!-- 4. VISUALIZER WORKBENCH -->
     @if (activeView() === 'visualizer') {
-    <div class="space-y-3 sm:space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
 
-      <!-- Algorithm Header Bar with Chapter Details & Back Button -->
-      <div
-        class="p-2.5 sm:p-3.5 rounded-2xl bg-charcoal-850 border border-charcoal-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-lg">
-        <div class="flex items-center gap-2.5">
-          <button (click)="engine.openCatalog()"
-            class="px-2.5 py-1 rounded-xl bg-charcoal-950 hover:bg-charcoal-800 border border-charcoal-border text-xs font-semibold text-[#828c9b] hover:text-silver-300 transition flex items-center gap-1.5 font-arabic active:scale-95 shrink-0"
-            title="العودة للفصل">
-            <span>&larr;</span>
-            <span>الفصل {{ currentAlgorithm().metadata.chapterNumber }}</span>
-          </button>
-
-          <div class="flex items-center gap-2 flex-wrap">
-            <span
-              class="px-2 py-0.5 rounded-md bg-(--color-blue)/15 text-(--color-blue) border border-(--color-blue)/30 text-[10px] sm:text-[11px] font-mono font-bold">
-              Chapter {{ currentAlgorithm().metadata.chapterNumber }}
-            </span>
-            <h2 class="text-sm sm:text-base font-bold text-white">{{ currentAlgorithm().metadata.nameEn }}</h2>
-            <span class="text-xs font-arabic text-(--color-blue) font-semibold">({{
-              currentAlgorithm().metadata.nameAr
-              }})</span>
-          </div>
-        </div>
-
-        <!-- Complexity Badges -->
-        <div class="flex items-center gap-2 shrink-0 font-mono text-xs">
-          <div class="px-2 py-0.5 rounded-lg bg-charcoal-950 border border-charcoal-border text-center">
-            <span class="text-[9px] text-[#828c9b] block font-sans">Worst</span>
-            <span class="font-bold text-amber-400 text-xs">{{ currentAlgorithm().metadata.timeComplexity.worst }}</span>
-          </div>
-          <div class="px-2 py-0.5 rounded-lg bg-charcoal-950 border border-charcoal-border text-center">
-            <span class="text-[9px] text-[#828c9b] block font-sans">Space</span>
-            <span class="font-bold text-emerald-400 text-xs">{{ currentAlgorithm().metadata.spaceComplexity }}</span>
-          </div>
+      <!-- LEFT 8 COLS: Unified Seamless Workbench (Explanation + Animation + Variables + Controller) -->
+      <div class="lg:col-span-8">
+        <div class="rounded-2xl bg-[#19191c] border border-white/10 overflow-hidden shadow-2xl flex flex-col">
+          <app-explanation-box></app-explanation-box>
+          <app-array-visualizer></app-array-visualizer>
+          <app-variable-tracker></app-variable-tracker>
+          <app-algorithm-controls></app-algorithm-controls>
         </div>
       </div>
 
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
-
-        <!-- 1. Array Visualizer (Mobile: 1st, Desktop: Left col Row 1) -->
-        <div class="lg:col-start-1 lg:col-span-7 lg:row-start-1">
-          <app-array-visualizer></app-array-visualizer>
-        </div>
-
-        <!-- 2. Code Viewer (Mobile: 2nd right with Array, Desktop: Right col ALONE Rows 1..4) -->
-        <div class="lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-4 lg:sticky lg:top-4">
-          <app-code-viewer></app-code-viewer>
-        </div>
-
-        <!-- 3. Controls (Mobile: 3rd right near Array & Code, Desktop: Left col Row 2) -->
-        <div class="lg:col-start-1 lg:col-span-7 lg:row-start-2">
-          <app-algorithm-controls></app-algorithm-controls>
-        </div>
-
-        <!-- 4. Explanation Box (Mobile: 4th, Desktop: Left col Row 3) -->
-        <div class="lg:col-start-1 lg:col-span-7 lg:row-start-3">
-          <app-explanation-box></app-explanation-box>
-        </div>
-
-        <!-- 5. Variable Tracker (Mobile: 5th, Desktop: Left col Row 4) -->
-        <div class="lg:col-start-1 lg:col-span-7 lg:row-start-4">
-          <app-variable-tracker></app-variable-tracker>
-        </div>
-
+      <!-- RIGHT 4 COLS: Sticky Code Viewer -->
+      <div class="lg:col-span-4 lg:sticky lg:top-20">
+        <app-code-viewer></app-code-viewer>
       </div>
 
     </div>
@@ -96,22 +46,24 @@
 
   </main>
 
-  <!-- Clean Footer -->
-  <footer class="mt-auto border-t border-charcoal-border bg-charcoal-950 py-3 text-center text-xs ">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-1.5">
-      <span class="font-arabic text-[11px] sm:text-xs">منصة بصرية تفاعلية لشرح وتحليل خوارزميات</span>
-      <span class="font-mono text-[10px] sm:text-[11px] text-silver-500 ">Designed & developed
-        By <a href="https://iissa.dev" class="text-blue" target="_blank">Issa
-          Atieh</a></span>
-    </div>
-  </footer>
+  <!-- Clean Footer (hidden on full-viewport home showcase) -->
+  @if (activeView() !== 'chapters') {
+    <footer class="mt-auto border-t border-white/10 bg-[#070709] py-3.5 text-center text-xs text-zinc-400">
+      <div class="w-full px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-1.5">
+        <span class="font-arabic text-[11px] sm:text-xs">منصة بصرية تفاعلية لشرح وتحليل خوارزميات</span>
+        <span class="font-mono text-[10px] sm:text-[11px] text-zinc-400">Designed &amp; developed
+          By <a href="https://iissa.dev" class="text-[#a58be6] hover:text-white transition-colors" target="_blank">Issa
+            Atieh</a></span>
+      </div>
+    </footer>
+  }
 
   <!-- Floating Scroll To Top Button -->
-  @if (showScrollTop()) {
+  @if (showScrollTop() && activeView() !== 'chapters') {
     <button
       type="button"
       (click)="scrollToTop()"
-      class="fixed bottom-6 right-6 z-50 flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-(--color-blue) hover:bg-(--color-blue)/90 text-white shadow-xl shadow-(--color-blue)/30 border border-white/20 transition-all duration-300 active:scale-90 group cursor-pointer hover:-translate-y-1"
+      class="fixed bottom-6 right-6 z-50 flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#6141ac] hover:bg-[#704ec0] text-white shadow-xl shadow-[#6141ac]/35 border border-white/20 transition-all duration-300 active:scale-90 group cursor-pointer hover:-translate-y-1"
       title="العودة للأعلى / Scroll to Top"
       aria-label="العودة للأعلى">
       <svg class="w-5 h-5 transition-transform duration-200 group-hover:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">

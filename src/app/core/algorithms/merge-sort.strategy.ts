@@ -2,6 +2,9 @@ import {
   AlgorithmMetadata,
   AlgorithmStep,
   AlgorithmStrategy,
+  HeapAllocation,
+  MemorySnapshot,
+  StackFrame,
   SupportedLanguage,
 } from '../models/algorithm.model';
 
@@ -153,8 +156,84 @@ export class MergeSortStrategy implements AlgorithmStrategy {
 
     if (n === 0) return [];
 
+    const activeFrames: { fnName: string; left: number; right: number; mid: number | null }[] = [];
+
+    const captureMemory = (
+      arrSnapshot: number[],
+      opts: { inMerge?: boolean; tmp?: number[]; tmpFreed?: boolean; i?: number | null; j?: number | null } = {}
+    ): MemorySnapshot => {
+      const stack: StackFrame[] = [...activeFrames].reverse().map((f, idx) => ({
+        fnName: f.fnName,
+        isActive: idx === 0 && !opts.inMerge,
+        vars: [
+          { name: 'A', value: '0x1000', isPointer: true },
+          { name: 'left', value: String(f.left) },
+          { name: 'right', value: String(f.right) },
+          ...(f.mid !== null ? [{ name: 'mid', value: String(f.mid) }] : []),
+        ],
+      }));
+
+      if (opts.inMerge && activeFrames.length > 0) {
+        const top = activeFrames[activeFrames.length - 1];
+        stack.unshift({
+          fnName: `Merge(A, ${top.left}, ${top.mid}, ${top.right})`,
+          isActive: true,
+          vars: [
+            { name: 'A', value: '0x1000', isPointer: true },
+            { name: 'tmp', value: '0x2040', isPointer: true },
+            ...(opts.i !== null && opts.i !== undefined ? [{ name: 'i', value: String(opts.i) }] : []),
+            ...(opts.j !== null && opts.j !== undefined ? [{ name: 'j', value: String(opts.j) }] : []),
+          ],
+        });
+      }
+
+      if (stack.length === 0) {
+        stack.push({
+          fnName: `MergeSort(A, 0, ${n - 1})`,
+          isActive: true,
+          vars: [{ name: 'A', value: '0x1000', isPointer: true }],
+        });
+      }
+
+      const heap: HeapAllocation[] = [
+        { address: '0x1000', label: 'int[] A', values: [...arrSnapshot] },
+      ];
+
+      if (opts.inMerge || opts.tmpFreed) {
+        heap.push({
+          address: '0x2040',
+          label: 'int[] tmp',
+          values: opts.tmp && opts.tmp.length > 0 ? [...opts.tmp] : ['_'],
+          isTemporary: true,
+          isFreed: opts.tmpFreed === true,
+        });
+      }
+
+      return {
+        stack,
+        heap,
+        noteAr: opts.inMerge
+          ? 'أثناء Merge يتم حجز مصفوفة مؤقتة tmp في الـ Heap (0x2040) مع تكدس إطارات الاستدعاء في الـ Stack (O(n) Heap + O(log n) Stack).'
+          : 'إطارات الاستدعاء الذاتي تتكدس في الـ Stack بنظام LIFO بينما تبقى المصفوفة A في الـ Heap (0x1000).',
+      };
+    };
+
+    const pushStep = (
+      step: Omit<AlgorithmStep, 'stepIndex' | 'totalSteps' | 'memory'>,
+      opts: { inMerge?: boolean; tmp?: number[]; tmpFreed?: boolean } = {}
+    ) => {
+      rawSteps.push({
+        ...step,
+        memory: captureMemory(step.array, {
+          ...opts,
+          i: step.variables.i,
+          j: step.variables.j,
+        }),
+      });
+    };
+
     // Step 0: Init
-    rawSteps.push({
+    pushStep({
       array: [...arr],
       activeIndices: [],
       sortedIndices: [],
@@ -175,9 +254,11 @@ export class MergeSortStrategy implements AlgorithmStrategy {
     });
 
     const runMergeSort = (left: number, right: number) => {
+      activeFrames.push({ fnName: `MergeSort(A, ${left}, ${right})`, left, right, mid: null });
+
       // Step: Check condition if (left < right)
       if (left >= right) {
-        rawSteps.push({
+        pushStep({
           array: [...arr],
           activeIndices: [left],
           sortedIndices: [left],
@@ -197,13 +278,15 @@ export class MergeSortStrategy implements AlgorithmStrategy {
             isConditionTrue: false,
           },
         });
+        activeFrames.pop();
         return;
       }
 
       const mid = Math.floor((left + right) / 2);
+      activeFrames[activeFrames.length - 1].mid = mid;
 
       // Step: Calculate mid
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: Array.from({ length: right - left + 1 }, (_, k) => left + k),
         sortedIndices: [],
@@ -225,7 +308,7 @@ export class MergeSortStrategy implements AlgorithmStrategy {
       });
 
       // Step: Recurse Left Call -> MergeSort(A, left, mid)
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: Array.from({ length: mid - left + 1 }, (_, k) => left + k),
         sortedIndices: [],
@@ -247,7 +330,7 @@ export class MergeSortStrategy implements AlgorithmStrategy {
       runMergeSort(left, mid);
 
       // Step: Recurse Right Call -> MergeSort(A, mid + 1, right)
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: Array.from({ length: right - (mid + 1) + 1 }, (_, k) => mid + 1 + k),
         sortedIndices: [],
@@ -269,7 +352,7 @@ export class MergeSortStrategy implements AlgorithmStrategy {
       runMergeSort(mid + 1, right);
 
       // Step: Call Merge(A, left, mid, right)
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: Array.from({ length: right - left + 1 }, (_, k) => left + k),
         sortedIndices: [],
@@ -287,7 +370,7 @@ export class MergeSortStrategy implements AlgorithmStrategy {
           mid,
           conditionDescription: `Merge(A, ${left}, ${mid}, ${right})`,
         },
-      });
+      }, { inMerge: true, tmp: [] });
 
       // Execute merge logic
       const tmp: number[] = [];
@@ -296,7 +379,7 @@ export class MergeSortStrategy implements AlgorithmStrategy {
 
       while (i <= mid && j <= right) {
         // Step 1: while condition check
-        rawSteps.push({
+        pushStep({
           array: [...arr],
           activeIndices: [i, j],
           sortedIndices: [],
@@ -315,12 +398,12 @@ export class MergeSortStrategy implements AlgorithmStrategy {
             conditionDescription: `i (${i}) <= ${mid} && j (${j}) <= ${right}`,
             isConditionTrue: true,
           },
-        });
+        }, { inMerge: true, tmp });
 
         // Step 2: if / else branch
         const isSmaller = arr[i] <= arr[j];
         if (isSmaller) {
-          rawSteps.push({
+          pushStep({
             array: [...arr],
             activeIndices: [i, j],
             sortedIndices: [],
@@ -339,11 +422,11 @@ export class MergeSortStrategy implements AlgorithmStrategy {
               conditionDescription: `${arr[i]} <= ${arr[j]} : صحيح (if)`,
               isConditionTrue: true,
             },
-          });
+          }, { inMerge: true, tmp });
           tmp.push(arr[i]);
           i++;
         } else {
-          rawSteps.push({
+          pushStep({
             array: [...arr],
             activeIndices: [i, j],
             sortedIndices: [],
@@ -362,7 +445,7 @@ export class MergeSortStrategy implements AlgorithmStrategy {
               conditionDescription: `${arr[i]} <= ${arr[j]} : خطأ (else)`,
               isConditionTrue: false,
             },
-          });
+          }, { inMerge: true, tmp });
           tmp.push(arr[j]);
           j++;
         }
@@ -383,7 +466,7 @@ export class MergeSortStrategy implements AlgorithmStrategy {
       }
 
       // Snapshot after merging this partition
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: Array.from({ length: right - left + 1 }, (_, k) => left + k),
         sortedIndices: Array.from({ length: right - left + 1 }, (_, k) => left + k),
@@ -401,13 +484,15 @@ export class MergeSortStrategy implements AlgorithmStrategy {
           mid,
           conditionDescription: `النطاق [${left}..${right}] مرتب`,
         },
-      });
+      }, { tmp, tmpFreed: true });
+
+      activeFrames.pop();
     };
 
     runMergeSort(0, n - 1);
 
     // Final Step
-    rawSteps.push({
+    pushStep({
       array: [...arr],
       activeIndices: [],
       sortedIndices: Array.from({ length: n }, (_, k) => k),

@@ -37,6 +37,33 @@ export interface KeyElementInfo {
   fromIndex: number;
 }
 
+export interface StackVariable {
+  name: string;
+  value: string;
+  isPointer?: boolean;
+  pointsTo?: string;
+}
+
+export interface StackFrame {
+  fnName: string;
+  isActive: boolean;
+  vars: StackVariable[];
+}
+
+export interface HeapAllocation {
+  address: string;
+  label: string;
+  values: (number | string)[];
+  isTemporary?: boolean;
+  isFreed?: boolean;
+}
+
+export interface MemorySnapshot {
+  stack: StackFrame[];
+  heap: HeapAllocation[];
+  noteAr?: string;
+}
+
 export interface AlgorithmStep {
   stepIndex: number;
   totalSteps: number;
@@ -50,6 +77,7 @@ export interface AlgorithmStep {
   actionType: ActionType;
   variables: VariableSnapshot;
   auxiliaryArray?: number[];
+  memory?: MemorySnapshot;
 }
 
 export interface AlgorithmMetadata {

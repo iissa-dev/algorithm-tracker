@@ -25,6 +25,10 @@ export class VariableTrackerComponent {
     return this.currentAlgorithm().metadata.id === 'quick-sort';
   });
 
+  protected readonly isGcd = computed(() => {
+    return this.currentAlgorithm().metadata.id === 'euclidean-gcd';
+  });
+
   protected readonly variables = computed(() => {
     return this.currentStep()?.variables ?? null;
   });

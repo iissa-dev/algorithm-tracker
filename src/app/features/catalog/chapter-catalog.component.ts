@@ -1,138 +1,250 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AlgorithmEngineService, ChapterInfo } from '../../core/services/algorithm-engine.service';
+import { AlgorithmEngineService } from '../../core/services/algorithm-engine.service';
 
 @Component({
   selector: 'app-chapter-catalog',
   standalone: true,
   imports: [CommonModule],
+  styles: [`
+    @keyframes chapterEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-chapter-enter {
+      animation: chapterEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  `],
   template: `
-    <div class="space-y-6 max-w-6xl mx-auto pb-10">
-      
-      <!-- HERO HEADER -->
-      <div class="text-center space-y-3 pt-2 pb-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--color-blue)/15 border border-(--color-blue)/30 text-(--color-blue) text-xs font-mono font-bold tracking-wider uppercase">
-          Curriculum Chapters &bull; فصول المنهج
-        </div>
-        <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-          Select a Chapter to Learn
-        </h1>
-        <p class="text-sm sm:text-base text-[#828c9b] max-w-2xl mx-auto font-sans leading-relaxed">
-          Choose a chapter below to read the comprehensive summary with Mermaid diagrams, or jump directly into the interactive algorithm simulations.
-        </p>
+    <section
+      (touchstart)="onTouchStart($event)"
+      (touchend)="onTouchEnd($event)"
+      class="relative w-full h-[calc(100dvh-4rem)] overflow-y-auto sm:overflow-hidden bg-[#070709] flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-4 sm:py-0">
+
+      <!-- Subtle Tailwind Bottom Neon Glow (#210d41 + #6141ac, soft & non-glaring) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -bottom-36 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl h-72 sm:h-80 rounded-full bg-[radial-gradient(ellipse_at_center,_rgba(97,65,172,0.22)_0%,_rgba(33,13,65,0.48)_45%,_transparent_75%)] blur-3xl">
+      </div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 max-w-5xl h-px bg-gradient-to-r from-transparent via-[#6141ac]/45 to-transparent">
       </div>
 
-      <!-- MIDTERM EXAM BANNER -->
-      <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-charcoal-850 via-[#121827] to-charcoal-850 border border-(--color-blue)/40 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-4 text-center md:text-left">
-          <div class="w-12 h-12 rounded-2xl bg-(--color-blue)/20 border border-(--color-blue)/40 flex items-center justify-center text-2xl shrink-0">
-            📝
-          </div>
-          <div>
-            <div class="flex items-center gap-2 justify-center md:justify-start">
-              <span class="px-2.5 py-0.5 rounded-full bg-(--color-green)/15 text-(--color-green) border border-(--color-green)/30 text-[10px] font-mono font-bold uppercase">
-                Mid 1 Alone
-              </span>
-              <h2 class="text-lg font-bold text-white">Midterm Exam 1 (امتحان الميد الأول)</h2>
-            </div>
-            <p class="text-xs text-[#828c9b] mt-1 leading-relaxed">
-              25+ سؤال شامل من نماذج امتحانات الميد: أسئلة الاختيار من متعدد، صح وخطأ، تتبع خوارزمية GCD، وجدول التعقيد الزمني مع تتبع Insertion Sort.
-            </p>
-          </div>
-        </div>
+      <!-- Main Stage Grid: Left Vertical Progress Rail + Center Chapter Showcase -->
+      <div class="relative z-10 w-full max-w-7xl mx-auto flex items-center gap-3.5 sm:gap-12 lg:gap-16 my-auto">
 
-        <button
-          type="button"
-          (click)="engine.openExam()"
-          class="px-5 py-2.5 rounded-xl bg-(--color-blue) hover:brightness-110 text-white text-xs font-bold transition shadow-lg shadow-(--color-blue)/20 flex items-center gap-2 active:scale-95 shrink-0">
-          <span>دخول قسم امتحان الميد</span>
-          <span>➔</span>
-        </button>
-      </div>
-
-      <!-- CHAPTER CARDS GRID -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-        @for (chapter of engine.chapters; track chapter.number) {
+        <!-- LEFT VERTICAL PROGRESS RAIL -->
+        <div class="flex flex-col items-center gap-2 sm:gap-3 shrink-0">
           <div
-            class="bg-charcoal-850 border border-charcoal-border hover:border-(--color-blue)/60 rounded-3xl p-6 sm:p-7 transition-all duration-300 flex flex-col justify-between group hover:shadow-2xl hover:shadow-(--color-blue)/10 relative overflow-hidden">
-            
-            <!-- Glow Accent -->
+            class="relative w-1 sm:w-1.5 h-44 sm:h-72 rounded-full bg-[#19191c] border border-white/10 overflow-hidden"
+            role="tablist"
+            aria-label="Chapter progress">
+            <!-- Animated Active Neon Thumb -->
             <div
-              class="absolute -top-16 -right-16 w-36 h-36 rounded-full blur-3xl pointer-events-none transition-opacity duration-300 group-hover:opacity-100 opacity-40"
-              [style.background-color]="chapter.badgeColor">
+              class="absolute left-0 w-full rounded-full bg-[#6141ac] shadow-[0_0_12px_rgba(97,65,172,0.65)] transition-all duration-300 ease-out"
+              [style.height.%]="thumbHeightPercent()"
+              [style.top.%]="thumbTopPercent()">
             </div>
 
-            <div class="space-y-4 relative z-10">
-              <!-- Top Badges -->
-              <div class="flex items-center justify-between gap-2">
-                <span
-                  class="px-3 py-1 rounded-xl text-xs font-mono font-bold border"
-                  [style.color]="chapter.badgeColor"
-                  [style.border-color]="chapter.badgeColor + '55'"
-                  [style.background-color]="chapter.badgeColor + '15'">
-                  CHAPTER {{ chapter.number }}
-                </span>
+            <!-- Clickable Invisible Segments -->
+            <div class="absolute inset-0 flex flex-col">
+              @for (ch of chapters; track ch.number; let i = $index) {
+                <button
+                  type="button"
+                  (click)="goToChapter(i)"
+                  class="flex-1 w-full cursor-pointer focus:outline-none"
+                  [attr.aria-label]="'Go to Chapter ' + ch.number"
+                  [title]="'Chapter ' + ch.number + ': ' + ch.titleEn">
+                </button>
+              }
+            </div>
+          </div>
 
-                <span class="text-xs font-mono text-[#828c9b] bg-charcoal-950 px-2.5 py-1 rounded-lg border border-charcoal-border">
-                  {{ chapter.algorithmIds.length }} {{ chapter.algorithmIds.length === 1 ? 'Algorithm' : 'Algorithms' }}
-                </span>
+          <!-- Compact Chapter Index Counter -->
+          <span class="font-mono text-[11px] text-silver-500 tracking-wider select-none">
+            0{{ activeIndex() + 1 }} / 0{{ chapters.length }}
+          </span>
+        </div>
+
+        <!-- CENTER STAGE WRAPPER (Static Watermark + Animated Chapter Content) -->
+        <div class="relative flex-1 min-w-0">
+
+          <!-- Static Background Watermark (stays fixed on screen) -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none select-none absolute -top-6 sm:-top-16 -left-1 sm:-left-10 font-serif font-bold text-[3.25rem] sm:text-[7.5rem] lg:text-[9.5rem] leading-none text-white/[0.035] tracking-tight whitespace-nowrap">
+            Algorithm
+          </div>
+
+          <!-- CENTER CHAPTER CONTENT (Animates smoothly on scroll switch) -->
+          @for (chapter of [currentChapter()]; track chapter.number) {
+            <div class="relative z-10 py-4 animate-chapter-enter">
+
+              <div class="space-y-3.5 sm:space-y-6">
+
+              <!-- Chapter Number & Highlighted Title -->
+              <div class="space-y-2.5">
+                <div class="flex items-center gap-3">
+                  <h1 class="text-xl sm:text-3xl font-medium text-white tracking-tight">
+                    Chapter {{ chapter.number }}
+                  </h1>
+                  <span class="text-xs font-arabic text-silver-500 hidden sm:inline">
+                    ({{ chapter.titleAr }})
+                  </span>
+                </div>
+
+                <div>
+                  <h2 class="inline-block border border-[#6141ac] bg-[#6141ac]/10 px-3 py-1 text-lg sm:text-2xl lg:text-[1.75rem] font-semibold text-white tracking-tight leading-snug">
+                    {{ chapter.titleEn }}
+                  </h2>
+                </div>
               </div>
 
-              <!-- Chapter Titles -->
-              <div class="space-y-1">
-                <h2 class="text-xl sm:text-2xl font-bold text-white group-hover:text-(--color-blue) transition-colors flex items-center justify-between">
-                  <span>{{ chapter.titleEn }}</span>
-                  <span class="text-sm font-arabic font-semibold text-[#828c9b]">{{ chapter.titleAr }}</span>
-                </h2>
-                <p class="text-xs sm:text-sm text-silver-300 font-sans leading-relaxed pt-1">
-                  {{ chapter.descriptionEn }}
-                </p>
-                <p class="text-xs text-[#828c9b] font-arabic leading-relaxed">
-                  {{ chapter.descriptionAr }}
-                </p>
-              </div>
+              <!-- Chapter Description -->
+              <p class="text-sm sm:text-base text-[#c9d2dc] max-w-4xl leading-relaxed font-normal">
+                {{ chapter.descriptionEn }}
+              </p>
 
-              <!-- Topic Tags -->
-              <div class="pt-2">
-                <span class="text-[10px] font-mono text-[#828c9b] uppercase tracking-wider block mb-2">Key Topics Covered:</span>
-                <div class="flex flex-wrap gap-1.5">
+              <!-- Key Topics Covered -->
+              <div class="space-y-2.5 pt-1">
+                <span class="block text-[11px] font-mono text-silver-500 tracking-wide">
+                  Key Topics Covered:
+                </span>
+                <div class="flex flex-wrap gap-2">
                   @for (topic of chapter.topics; track topic) {
-                    <span class="px-2.5 py-0.5 rounded-md bg-charcoal-950 border border-charcoal-border text-[11px] font-mono text-silver-300">
+                    <span class="px-3.5 py-1.5 rounded-full bg-[#19191c] border border-white/10 hover:border-[#6141ac]/50 text-xs text-silver-200 transition-colors">
                       {{ topic }}
                     </span>
                   }
                 </div>
               </div>
+
+              <!-- Bottom Action Row: Hint + Summary / Labs Buttons -->
+              <div class="pt-4 sm:pt-6 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4">
+
+                <!-- Subtle Scroll Hint -->
+                <div class="flex items-center gap-2 text-[11px] font-mono text-silver-500">
+                  <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#6141ac]"></span>
+                  @if (activeIndex() < chapters.length - 1) {
+                    <span>Scroll down for Chapter {{ activeIndex() + 2 }} &darr;</span>
+                  } @else {
+                    <span>Scroll up to review previous chapters &uarr;</span>
+                  }
+                </div>
+
+                <!-- Summary & Labs Buttons -->
+                <div class="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-end">
+                  <button
+                    type="button"
+                    (click)="openChapter(chapter.number, 'summary')"
+                    class="px-5 sm:px-7 py-2 sm:py-2.5 rounded-full bg-[#f4f5e8] hover:bg-white text-[#19191c] text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 active:scale-95 cursor-pointer">
+                    Summary
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="openChapter(chapter.number, 'algorithms')"
+                    class="px-6 sm:px-8 py-2 sm:py-2.5 rounded-full bg-[#6141ac] hover:bg-[#704ec0] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-[#6141ac]/25 transition-all duration-200 active:scale-95 cursor-pointer">
+                    Labs
+                  </button>
+                </div>
+
+              </div>
+
+              </div>
             </div>
+          }
 
-            <!-- Action Buttons: Summary vs Algorithms -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-6 mt-4 border-t border-charcoal-border/70 relative z-10">
-              <button
-                type="button"
-                (click)="openChapter(chapter.number, 'summary')"
-                class="w-full py-2.5 px-3 rounded-xl bg-charcoal-950 hover:bg-charcoal-800 text-silver-200 hover:text-white border border-charcoal-border hover:border-(--color-blue)/50 text-xs font-bold transition flex items-center justify-center gap-2 active:scale-95 group/btn">
-                <span>📖 Read Summary</span>
-                <span class="text-(--color-blue) group-hover/btn:translate-x-0.5 transition-transform">➔</span>
-              </button>
+        </div>
 
-              <button
-                type="button"
-                (click)="openChapter(chapter.number, 'algorithms')"
-                class="w-full py-2.5 px-3 rounded-xl bg-(--color-blue) hover:brightness-110 text-white text-xs font-bold transition shadow-md shadow-(--color-blue)/20 flex items-center justify-center gap-2 active:scale-95">
-                <span>⚡ Interactive Lab</span>
-                <span>➔</span>
-              </button>
-            </div>
-
-          </div>
-        }
       </div>
 
-    </div>
+    </section>
   `
 })
 export class ChapterCatalogComponent {
   protected readonly engine = inject(AlgorithmEngineService);
+  readonly chapters = this.engine.chapters;
+
+  readonly activeIndex = signal<number>(0);
+
+  protected readonly currentChapter = computed(() => {
+    return this.chapters[this.activeIndex()] ?? this.chapters[0];
+  });
+
+  protected readonly thumbHeightPercent = computed(() => {
+    return 100 / this.chapters.length;
+  });
+
+  protected readonly thumbTopPercent = computed(() => {
+    return (this.activeIndex() / this.chapters.length) * 100;
+  });
+
+  private lastScrollTime = 0;
+  private touchStartY = 0;
+
+  @HostListener('wheel', ['$event'])
+  onWheel(event: WheelEvent): void {
+    event.preventDefault();
+    const now = Date.now();
+    if (now - this.lastScrollTime < 450) return;
+
+    if (Math.abs(event.deltaY) < 15) return;
+
+    if (event.deltaY > 0) {
+      this.nextChapter();
+    } else {
+      this.prevChapter();
+    }
+    this.lastScrollTime = now;
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+      event.preventDefault();
+      this.nextChapter();
+    } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+      event.preventDefault();
+      this.prevChapter();
+    }
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    this.touchStartY = event.touches[0]?.clientY ?? 0;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    const touchEndY = event.changedTouches[0]?.clientY ?? this.touchStartY;
+    const diff = this.touchStartY - touchEndY;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) {
+        this.nextChapter();
+      } else {
+        this.prevChapter();
+      }
+    }
+  }
+
+  goToChapter(index: number): void {
+    const clamped = Math.max(0, Math.min(index, this.chapters.length - 1));
+    this.activeIndex.set(clamped);
+  }
+
+  nextChapter(): void {
+    this.activeIndex.update(i => Math.min(i + 1, this.chapters.length - 1));
+  }
+
+  prevChapter(): void {
+    this.activeIndex.update(i => Math.max(i - 1, 0));
+  }
 
   openChapter(chapterNumber: number, tab: 'summary' | 'algorithms'): void {
     this.engine.openChapterHub(chapterNumber, tab);

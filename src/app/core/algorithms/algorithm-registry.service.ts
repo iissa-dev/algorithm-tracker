@@ -4,6 +4,7 @@ import { InsertionSortStrategy } from './insertion-sort.strategy';
 import { MergeSortStrategy } from './merge-sort.strategy';
 import { QuickSortStrategy } from './quick-sort.strategy';
 import { SequentialSearchStrategy } from './sequential-search.strategy';
+import { EuclideanGcdStrategy } from './euclidean-gcd.strategy';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +13,7 @@ export class AlgorithmRegistryService {
   private readonly strategies = new Map<string, AlgorithmStrategy>();
 
   constructor() {
+    this.register(new EuclideanGcdStrategy());
     this.register(new InsertionSortStrategy());
     this.register(new MergeSortStrategy());
     this.register(new QuickSortStrategy());

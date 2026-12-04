@@ -4,11 +4,12 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
 import { MergeSortTreeComponent } from './merge-sort-tree.component';
 import { QuickSortTreeComponent } from './quick-sort-tree.component';
 import { VideoPlayerComponent } from './video-player.component';
+import { MemoryVisualizerComponent } from './memory-visualizer.component';
 
 @Component({
   selector: 'app-array-visualizer',
   standalone: true,
-  imports: [CommonModule, MergeSortTreeComponent, QuickSortTreeComponent, VideoPlayerComponent],
+  imports: [CommonModule, MergeSortTreeComponent, QuickSortTreeComponent, VideoPlayerComponent, MemoryVisualizerComponent],
   templateUrl: './array-visualizer.component.html',
   styleUrl: './array-visualizer.component.css',
 })
@@ -18,7 +19,7 @@ export class ArrayVisualizerComponent {
   protected readonly currentStep = this.engine.currentStep;
   protected readonly currentAlgorithm = this.engine.currentAlgorithm;
 
-  readonly activeTab = signal<'visualizer' | 'tree' | 'video'>('visualizer');
+  readonly activeTab = signal<'visualizer' | 'tree' | 'memory' | 'video'>('visualizer');
 
   protected readonly hasTree = computed(() => {
     return this.currentAlgorithm().metadata.hasTreeVisualization === true;
@@ -28,20 +29,30 @@ export class ArrayVisualizerComponent {
     return !!this.currentAlgorithm().metadata.videoUrl;
   });
 
-  protected readonly currentTab = computed<'visualizer' | 'tree' | 'video'>(() => {
+  protected readonly currentTab = computed<'visualizer' | 'tree' | 'memory' | 'video'>(() => {
     const tab = this.activeTab();
     if (tab === 'tree' && !this.hasTree()) return 'visualizer';
     if (tab === 'video' && !this.hasVideo()) return 'visualizer';
     return tab;
   });
 
-  setTab(tab: 'visualizer' | 'tree' | 'video'): void {
+  setTab(tab: 'visualizer' | 'tree' | 'memory' | 'video'): void {
     this.activeTab.set(tab);
   }
 
   protected readonly isSearchAlgorithm = computed(() => {
     return this.currentAlgorithm().metadata.isSearchAlgorithm === true;
   });
+
+  protected readonly isGcd = computed(() => {
+    return this.currentAlgorithm().metadata.id === 'euclidean-gcd';
+  });
+
+  applyGcdInputs(xStr: string, yStr: string): void {
+    const x = Math.max(1, Math.min(9999, Math.abs(parseInt(xStr, 10) || 32)));
+    const y = Math.max(0, Math.min(9999, Math.abs(parseInt(yStr, 10) ?? 80)));
+    this.engine.setCustomArray([x, y]);
+  }
 
   protected readonly currentArray = computed(() => {
     return this.currentStep()?.array ?? this.engine.currentArray();

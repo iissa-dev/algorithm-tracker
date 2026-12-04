@@ -2,6 +2,8 @@ import {
   AlgorithmMetadata,
   AlgorithmStep,
   AlgorithmStrategy,
+  MemorySnapshot,
+  StackFrame,
   SupportedLanguage,
 } from '../models/algorithm.model';
 
@@ -128,9 +130,41 @@ export class QuickSortStrategy implements AlgorithmStrategy {
     if (n === 0) return [];
 
     const permanentlySorted = new Set<number>();
+    const activeFrames: { fnName: string; low: number; high: number }[] = [];
+
+    const pushStep = (step: Omit<AlgorithmStep, 'stepIndex' | 'totalSteps' | 'memory'>) => {
+      const stack: StackFrame[] = [...activeFrames].reverse().map((f, idx) => ({
+        fnName: f.fnName,
+        isActive: idx === 0,
+        vars: [
+          { name: 'A', value: '0x1000', isPointer: true },
+          { name: 'low', value: String(f.low) },
+          { name: 'high', value: String(f.high) },
+          ...(idx === 0 && step.variables.pivot !== null && step.variables.pivot !== undefined
+            ? [{ name: 'pivot', value: String(step.variables.pivot) }]
+            : []),
+        ],
+      }));
+
+      if (stack.length === 0) {
+        stack.push({
+          fnName: `QuickSort(A, 0, ${n - 1})`,
+          isActive: true,
+          vars: [{ name: 'A', value: '0x1000', isPointer: true }],
+        });
+      }
+
+      const memory: MemorySnapshot = {
+        stack,
+        heap: [{ address: '0x1000', label: 'int[] A', values: [...step.array] }],
+        noteAr: 'Quick Sort يكدّس إطارات الاستدعاء في الـ Stack (O(log n))، لكنه يرتّب المصفوفة A في مكانها داخل الـ Heap دون أي مصفوفة إضافية!',
+      };
+
+      rawSteps.push({ ...step, memory });
+    };
 
     // Step 0: Init
-    rawSteps.push({
+    pushStep({
       array: [...arr],
       activeIndices: [],
       sortedIndices: [],
@@ -151,11 +185,12 @@ export class QuickSortStrategy implements AlgorithmStrategy {
     });
 
     const runQuickSort = (low: number, high: number) => {
+      activeFrames.push({ fnName: `QuickSort(A, ${low}, ${high})`, low, high });
       // Step: Check low < high
       if (low >= high) {
         if (low === high) {
           permanentlySorted.add(low);
-          rawSteps.push({
+          pushStep({
             array: [...arr],
             activeIndices: [low],
             sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -176,11 +211,12 @@ export class QuickSortStrategy implements AlgorithmStrategy {
             },
           });
         }
+        activeFrames.pop();
         return;
       }
 
       // Step: Partition Call
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: Array.from({ length: high - low + 1 }, (_, k) => low + k),
         sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -205,7 +241,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
       const pivot = arr[high];
 
       // Step: Select Pivot
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: [high],
         sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -228,7 +264,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
       let i = low - 1;
 
       // Step: Init i
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: [high],
         sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -250,7 +286,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
 
       for (let j = low; j < high; j++) {
         // Step: for loop step
-        rawSteps.push({
+        pushStep({
           array: [...arr],
           activeIndices: [j, high],
           sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -273,7 +309,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
 
         // Step: if (A[j] <= pivot)
         const isLeq = arr[j] <= pivot;
-        rawSteps.push({
+        pushStep({
           array: [...arr],
           activeIndices: [j, high],
           sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -299,7 +335,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
         if (isLeq) {
           i++;
           // Step: i = i + 1
-          rawSteps.push({
+          pushStep({
             array: [...arr],
             activeIndices: [i, j, high],
             sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -324,7 +360,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
           arr[i] = arr[j];
           arr[j] = temp;
 
-          rawSteps.push({
+          pushStep({
             array: [...arr],
             activeIndices: [i, j],
             sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -352,7 +388,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
       arr[pivotIdx] = arr[high];
       arr[high] = tmp;
 
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: [pivotIdx, high],
         sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -375,7 +411,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
 
       // Step: return i + 1 (Pivot settled)
       permanentlySorted.add(pivotIdx);
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: [pivotIdx],
         sortedIndices: Array.from(permanentlySorted).sort((a, b) => a - b),
@@ -397,7 +433,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
       });
 
       // Step: Recurse Left
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: Array.from(
           { length: Math.max(0, pivotIdx - low) },
@@ -422,7 +458,7 @@ export class QuickSortStrategy implements AlgorithmStrategy {
       runQuickSort(low, pivotIdx - 1);
 
       // Step: Recurse Right
-      rawSteps.push({
+      pushStep({
         array: [...arr],
         activeIndices: Array.from(
           { length: Math.max(0, high - pivotIdx) },
@@ -445,12 +481,13 @@ export class QuickSortStrategy implements AlgorithmStrategy {
         },
       });
       runQuickSort(pivotIdx + 1, high);
+      activeFrames.pop();
     };
 
     runQuickSort(0, n - 1);
 
     // Final Step
-    rawSteps.push({
+    pushStep({
       array: [...arr],
       activeIndices: [],
       sortedIndices: Array.from({ length: n }, (_, k) => k),

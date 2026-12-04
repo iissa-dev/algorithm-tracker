@@ -23,76 +23,76 @@ declare global {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="my-4 rounded-2xl bg-charcoal-850 border border-charcoal-border overflow-hidden shadow-xl transition-all">
+    <div class="my-4 rounded-2xl bg-[#09090b] border border-white/15 overflow-hidden shadow-xl transition-all">
       <!-- Diagram Header Toolbar -->
-      <div class="px-3.5 py-2 bg-charcoal-900 border-b border-charcoal-border flex flex-wrap items-center justify-between gap-2">
+      <div class="px-4 py-2.5 bg-[#141417] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-(--color-blue) animate-pulse"></span>
-          <span class="text-xs font-mono font-bold text-silver-300">{{ title || 'Mermaid Diagram' }}</span>
+          <span class="w-2 h-2 rounded-full bg-white"></span>
+          <span class="text-xs font-mono font-bold text-zinc-200">{{ title || 'Diagram' }}</span>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
           <!-- Interactive Zoom / Scale Controls -->
           @if (activeTab() === 'diagram') {
-            <div class="flex items-center bg-charcoal-950 px-1.5 py-0.5 rounded-xl border border-charcoal-border text-xs font-mono">
+            <div class="flex items-center bg-[#09090b] px-1.5 py-0.5 rounded-full border border-white/15 text-xs font-mono">
               <button
                 type="button"
                 (click)="zoomOut()"
-                class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-charcoal-800 text-silver-400 hover:text-white transition active:scale-90 font-bold"
-                title="تصغير / Zoom Out">
+                class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition active:scale-90 font-bold cursor-pointer"
+                title="Zoom Out">
                 &minus;
               </button>
               <button
                 type="button"
                 (click)="resetZoom()"
-                class="px-2 py-0.5 text-[10px] text-silver-400 hover:text-(--color-blue) font-bold transition"
-                title="إعادة تعيين الحجم / Reset size">
+                class="px-2 py-0.5 text-[10px] text-zinc-300 hover:text-white font-bold transition cursor-pointer"
+                title="Reset size">
                 {{ zoomLevel() }}%
               </button>
               <button
                 type="button"
                 (click)="zoomIn()"
-                class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-charcoal-800 text-silver-400 hover:text-white transition active:scale-90 font-bold"
-                title="تكبير / Zoom In">
+                class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition active:scale-90 font-bold cursor-pointer"
+                title="Zoom In">
                 +
               </button>
             </div>
           }
 
           <!-- View Toggle -->
-          <div class="flex items-center gap-1 bg-charcoal-950 p-1 rounded-xl border border-charcoal-border text-xs">
+          <div class="flex items-center gap-1 bg-[#09090b] p-1 rounded-full border border-white/15 text-xs">
             <button
               type="button"
               (click)="activeTab.set('diagram')"
-              [class.bg-(--color-blue)]="activeTab() === 'diagram'"
-              [class.text-white]="activeTab() === 'diagram'"
-              [class.text-[#828c9b]]="activeTab() !== 'diagram'"
-              class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold transition active:scale-95">
+              [class.bg-white]="activeTab() === 'diagram'"
+              [class.text-[#09090b]]="activeTab() === 'diagram'"
+              [class.text-zinc-400]="activeTab() !== 'diagram'"
+              class="px-3 py-1 rounded-full font-mono text-[11px] font-semibold transition active:scale-95 cursor-pointer">
               Diagram
             </button>
             <button
               type="button"
               (click)="activeTab.set('code')"
-              [class.bg-(--color-blue)]="activeTab() === 'code'"
-              [class.text-white]="activeTab() === 'code'"
-              [class.text-[#828c9b]]="activeTab() !== 'code'"
-              class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold transition active:scale-95">
-              Mermaid Code
+              [class.bg-white]="activeTab() === 'code'"
+              [class.text-[#09090b]]="activeTab() === 'code'"
+              [class.text-zinc-400]="activeTab() !== 'code'"
+              class="px-3 py-1 rounded-full font-mono text-[11px] font-semibold transition active:scale-95 cursor-pointer">
+              Code
             </button>
           </div>
         </div>
       </div>
 
       <!-- Diagram View -->
-      <div [hidden]="activeTab() !== 'diagram'" class="p-3 sm:p-5 overflow-x-auto flex justify-center items-center min-h-[120px] bg-charcoal-950/40">
+      <div [hidden]="activeTab() !== 'diagram'" class="p-4 sm:p-6 overflow-x-auto flex justify-center items-center min-h-[120px] bg-[#09090b]">
         @if (isLoading()) {
-          <div class="flex items-center gap-2 text-xs font-mono text-[#828c9b]">
-            <span class="animate-spin text-(--color-blue)">⏳</span>
+          <div class="flex items-center gap-2 text-xs font-mono text-zinc-400">
+            <span class="animate-spin">⏳</span>
             <span>Rendering diagram...</span>
           </div>
         }
         @if (hasError()) {
-          <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-mono">
+          <div class="p-4 rounded-xl bg-white/5 border border-white/20 text-zinc-200 text-xs font-mono">
             ⚠️ Unable to render diagram. You can view the raw Mermaid code using the toggle above.
           </div>
         }
@@ -101,14 +101,14 @@ declare global {
 
       <!-- Code View -->
       @if (activeTab() === 'code') {
-        <div class="relative bg-charcoal-950 p-4 font-mono text-xs text-silver-300 overflow-x-auto border-t border-charcoal-border/50">
+        <div class="relative bg-[#09090b] p-4 font-mono text-xs text-zinc-200 overflow-x-auto border-t border-white/10">
           <button
             type="button"
             (click)="copyCode()"
-            class="absolute top-3 right-3 px-2 py-1 rounded-md bg-charcoal-800 hover:bg-charcoal-700 text-[10px] text-silver-400 border border-charcoal-border transition active:scale-90">
+            class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#19191c] hover:bg-white hover:text-[#09090b] text-[10px] text-zinc-300 border border-white/15 transition active:scale-90 cursor-pointer">
             {{ isCopied() ? '✓ Copied' : 'Copy' }}
           </button>
-          <pre class="text-[#a0bd26] whitespace-pre">{{ code.trim() }}</pre>
+          <pre class="text-zinc-200 whitespace-pre">{{ code.trim() }}</pre>
         </div>
       }
     </div>
@@ -208,20 +208,20 @@ export class MermaidRendererComponent implements AfterViewInit, OnChanges {
         theme: 'base',
         themeVariables: {
           darkMode: true,
-          background: '#0e111a',
-          primaryColor: '#182239',
-          primaryTextColor: '#c9d2dc',
-          primaryBorderColor: '#4771b4',
-          lineColor: '#b59678',
-          secondaryColor: '#1d231a',
-          secondaryTextColor: '#c9d2dc',
-          secondaryBorderColor: '#a0bd26',
-          tertiaryColor: '#1a1829',
-          tertiaryTextColor: '#c9d2dc',
-          tertiaryBorderColor: '#b59678',
-          noteBkgColor: '#141724',
-          noteTextColor: '#c9d2dc',
-          edgeLabelBackground: '#06070b',
+          background: '#09090b',
+          primaryColor: '#18181b',
+          primaryTextColor: '#ffffff',
+          primaryBorderColor: '#ffffff',
+          lineColor: '#a1a1aa',
+          secondaryColor: '#111114',
+          secondaryTextColor: '#f4f4f5',
+          secondaryBorderColor: '#a1a1aa',
+          tertiaryColor: '#18181b',
+          tertiaryTextColor: '#e4e4e7',
+          tertiaryBorderColor: '#71717a',
+          noteBkgColor: '#141417',
+          noteTextColor: '#ffffff',
+          edgeLabelBackground: '#09090b',
           fontSize: '12px',
           fontFamily: "'JetBrains Mono', 'Plus Jakarta Sans', sans-serif"
         },

@@ -1,23 +1,23 @@
 <div
-  class="bg-[#0e111a] border border-[#23283c] rounded-2xl p-2.5 sm:p-4 shadow-xl relative overflow-hidden transition-all duration-300">
+  class="bg-[#0f0f12] p-4 sm:p-6 relative overflow-hidden transition-all duration-300 min-h-[320px] sm:min-h-[380px] flex flex-col justify-between">
 
   <!-- Workbench Navigation Tabs Bar -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 pb-2 border-b border-[#23283c]/60">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/10">
     <div class="flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-[var(--color-blue)] animate-pulse"></span>
-      <h3 class="text-xs font-bold text-[#c9d2dc] uppercase tracking-wider font-mono">
+      <span class="w-2 h-2 rounded-full bg-[#6141ac] animate-pulse"></span>
+      <h3 class="text-xs sm:text-sm font-bold text-[#c9d2dc] uppercase tracking-wider font-mono">
         {{ currentAlgorithm().metadata.nameEn }} ({{ currentAlgorithm().metadata.chapterTitle }})
       </h3>
     </div>
 
     <!-- Mode Tabs Switcher -->
     <div
-      class="flex items-center bg-[#06070b] p-0.5 rounded-xl border border-[#23283c] shrink-0 self-start sm:self-auto">
+      class="flex items-center bg-[#070709] p-1 rounded-full border border-white/10 shrink-0 self-start sm:self-auto">
       <!-- Tab 1: Interactive Visualizer -->
-      <button (click)="setTab('visualizer')" [class.bg-[var(--color-blue)]]="currentTab() === 'visualizer'"
+      <button (click)="setTab('visualizer')" [class.bg-[#6141ac]]="currentTab() === 'visualizer'"
         [class.text-white]="currentTab() === 'visualizer'" [class.shadow-sm]="currentTab() === 'visualizer'"
-        [class.text-[#828c9b]]="currentTab() !== 'visualizer'"
-        class="px-2.5 py-1 text-[11px] font-arabic font-semibold rounded-lg transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
+        [class.text-silver-400]="currentTab() !== 'visualizer'"
+        class="px-3 py-1 text-[11px] font-arabic font-semibold rounded-full transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
         title="عرض المحاكي الخطي للمصفوفة">
         <span>📊</span>
         <span>المحاكي</span>
@@ -25,22 +25,32 @@
 
       <!-- Tab 2: Divide & Conquer Recursion Tree (Merge Sort) -->
       @if (hasTree()) {
-      <button (click)="setTab('tree')" [class.bg-[var(--color-blue)]]="currentTab() === 'tree'"
+      <button (click)="setTab('tree')" [class.bg-[#6141ac]]="currentTab() === 'tree'"
         [class.text-white]="currentTab() === 'tree'" [class.shadow-sm]="currentTab() === 'tree'"
-        [class.text-[#828c9b]]="currentTab() !== 'tree'"
-        class="px-2.5 py-1 text-[11px] font-arabic font-semibold rounded-lg transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
+        [class.text-silver-400]="currentTab() !== 'tree'"
+        class="px-3 py-1 text-[11px] font-arabic font-semibold rounded-full transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
         title="شجرة التقسيم والاستدعاء الذاتي">
         <span>🌳</span>
         <span>شجرة التقسيم</span>
       </button>
       }
 
-      <!-- Tab 3: Video Lecture Embed -->
+      <!-- Tab 3: Memory (Stack & Heap) -->
+      <button (click)="setTab('memory')" [class.bg-[#6141ac]]="currentTab() === 'memory'"
+        [class.text-white]="currentTab() === 'memory'" [class.shadow-sm]="currentTab() === 'memory'"
+        [class.text-silver-400]="currentTab() !== 'memory'"
+        class="px-3 py-1 text-[11px] font-arabic font-semibold rounded-full transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
+        title="عرض تمثيل البيانات في الذاكرة (Stack & Heap)">
+        <span>🧠</span>
+        <span>الذاكرة</span>
+      </button>
+
+      <!-- Tab 4: Video Lecture Embed -->
       @if (hasVideo()) {
-      <button (click)="setTab('video')" [class.bg-[var(--color-blue)]]="currentTab() === 'video'"
+      <button (click)="setTab('video')" [class.bg-[#6141ac]]="currentTab() === 'video'"
         [class.text-white]="currentTab() === 'video'" [class.shadow-sm]="currentTab() === 'video'"
-        [class.text-[#828c9b]]="currentTab() !== 'video'"
-        class="px-2.5 py-1 text-[11px] font-arabic font-semibold rounded-lg transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
+        [class.text-silver-400]="currentTab() !== 'video'"
+        class="px-3 py-1 text-[11px] font-arabic font-semibold rounded-full transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
         title="مشاهدة فيديو شرح الخوارزمية">
         <span>📺</span>
         <span>فيديو الشرح</span>
@@ -49,8 +59,78 @@
     </div>
   </div>
 
-  <!-- TAB CONTENT 1: Interactive Linear Array Visualizer -->
+  <!-- TAB CONTENT 1: Interactive Visualizer -->
   @if (currentTab() === 'visualizer') {
+    @if (isGcd()) {
+      <!-- EUCLIDEAN GCD STAGE (No Array — Pure x, y, t = mod(x, y)) -->
+      <div class="flex-1 flex flex-col justify-between gap-5 py-2">
+
+        <!-- Direct x & y Input Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#19191c] border border-white/10">
+          <span class="text-xs font-mono text-zinc-400">Input Numbers:</span>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <label class="flex items-center gap-1.5 text-zinc-300">
+              <span>x =</span>
+              <input #gcdX type="number" min="1" max="9999" [value]="engine.currentArray()[0] ?? 32"
+                class="w-20 px-2.5 py-1 rounded-lg bg-[#070709] border border-white/15 text-white text-center focus:outline-none focus:border-[#6141ac]" />
+            </label>
+            <label class="flex items-center gap-1.5 text-zinc-300">
+              <span>y =</span>
+              <input #gcdY type="number" min="0" max="9999" [value]="engine.currentArray()[1] ?? 80"
+                class="w-20 px-2.5 py-1 rounded-lg bg-[#070709] border border-white/15 text-white text-center focus:outline-none focus:border-[#6141ac]" />
+            </label>
+            <button type="button" (click)="applyGcdInputs(gcdX.value, gcdY.value)"
+              class="px-4 py-1.5 rounded-full bg-[#6141ac] hover:bg-[#704ec0] text-white font-semibold transition active:scale-95 cursor-pointer">
+              Apply
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Clear Variable Cards: x, y, t = mod(x, y) -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl w-full mx-auto my-auto py-4 font-mono">
+          <div class="p-4 sm:p-6 rounded-2xl bg-[#19191c] border-2 text-center space-y-1 transition-all"
+            [class.border-emerald-400]="currentStep()?.actionType === 'found'"
+            [class.border-white/15]="currentStep()?.actionType !== 'found'">
+            <span class="text-xs text-zinc-400 block">x</span>
+            <span class="text-2xl sm:text-4xl font-extrabold text-white block">
+              {{ currentStep()?.variables?.i ?? '—' }}
+            </span>
+          </div>
+
+          <div class="p-4 sm:p-6 rounded-2xl bg-[#19191c] border-2 text-center space-y-1 transition-all"
+            [class.border-[#6141ac]]="currentStep()?.lineCodeNumber === 3 || currentStep()?.lineCodeNumber === 6"
+            [class.border-white/15]="currentStep()?.lineCodeNumber !== 3 && currentStep()?.lineCodeNumber !== 6">
+            <span class="text-xs text-[#c4b5fd] block">y</span>
+            <span class="text-2xl sm:text-4xl font-extrabold text-[#c4b5fd] block">
+              {{ currentStep()?.variables?.j ?? '—' }}
+            </span>
+          </div>
+
+          <div class="p-4 sm:p-6 rounded-2xl bg-[#19191c] border-2 text-center space-y-1 transition-all"
+            [class.border-amber-400]="currentStep()?.lineCodeNumber === 4"
+            [class.border-white/15]="currentStep()?.lineCodeNumber !== 4">
+            <span class="text-xs text-amber-300 block">t = mod(x, y)</span>
+            <span class="text-2xl sm:text-4xl font-extrabold text-amber-300 block">
+              {{ currentStep()?.variables?.key !== null && currentStep()?.variables?.key !== undefined ? currentStep()?.variables?.key : '—' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Live Result / Status Pill -->
+        <div class="text-center font-mono text-xs">
+          @if (currentStep()?.actionType === 'found') {
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-400 font-bold">
+              ✓ GCD = {{ currentStep()?.variables?.i }}
+            </span>
+          } @else {
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#19191c] border border-white/10 text-zinc-300">
+              while (y != 0) &rarr; {{ currentStep()?.variables?.j }} != 0
+            </span>
+          }
+        </div>
+
+      </div>
+    } @else {
   <!-- Minimal Legend -->
   <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 pb-1 text-[10px] sm:text-[11px] text-[#c9d2dc]">
     <span class="text-[10px] text-[#828c9b] font-arabic">دليل الألوان:</span>
@@ -253,6 +333,7 @@
       }
     </div>
   </div>
+    }
   }
 
   <!-- TAB CONTENT 2: Divide & Conquer Recursion Tree (Merge Sort / Quick Sort) -->
@@ -264,7 +345,12 @@
     }
   }
 
-  <!-- TAB CONTENT 3: Video Lecture Embed -->
+  <!-- TAB CONTENT 3: Memory (Stack & Heap) -->
+  @if (currentTab() === 'memory') {
+    <app-memory-visualizer></app-memory-visualizer>
+  }
+
+  <!-- TAB CONTENT 4: Video Lecture Embed -->
   @if (currentTab() === 'video') {
   <app-video-player></app-video-player>
   }

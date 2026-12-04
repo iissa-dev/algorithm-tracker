@@ -10,61 +10,7 @@ import { AlgorithmMetadata } from '../../core/models/algorithm.model';
   standalone: true,
   imports: [CommonModule, Chapter1SummaryComponent, Chapter2SummaryComponent],
   template: `
-    <div class="space-y-6 max-w-6xl mx-auto pb-10">
-      
-      <!-- TOP NAVIGATION BAR -->
-      <div class="p-3.5 sm:p-4 rounded-2xl bg-charcoal-850 border border-charcoal-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
-        
-        <!-- Left: Back Button + Chapter Details -->
-        <div class="flex items-center gap-3">
-          <button
-            type="button"
-            (click)="engine.openChapters()"
-            class="px-3 py-1.5 rounded-xl bg-charcoal-950 hover:bg-charcoal-800 border border-charcoal-border text-xs font-semibold text-[#828c9b] hover:text-silver-300 transition flex items-center gap-1.5 font-arabic active:scale-95 shrink-0"
-            title="العودة لكل الفصول">
-            <span>&larr;</span>
-            <span>كل الفصول (All Chapters)</span>
-          </button>
-
-          <div class="flex items-center gap-2 flex-wrap">
-            <span
-              class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold border"
-              [style.color]="currentChapter().badgeColor"
-              [style.border-color]="currentChapter().badgeColor + '55'"
-              [style.background-color]="currentChapter().badgeColor + '15'">
-              Chapter {{ currentChapter().number }}
-            </span>
-            <h2 class="text-base sm:text-lg font-bold text-white">{{ currentChapter().titleEn }}</h2>
-            <span class="text-xs font-arabic text-[#828c9b] font-semibold">({{ currentChapter().titleAr }})</span>
-          </div>
-        </div>
-
-        <!-- Right: Chapter Tabs Switcher -->
-        <div class="flex items-center gap-1.5 bg-charcoal-950 p-1.5 rounded-2xl border border-charcoal-border shrink-0">
-          <button
-            type="button"
-            (click)="engine.setChapterTab('summary')"
-            [class.bg-(--color-blue)]="engine.activeChapterTab() === 'summary'"
-            [class.text-white]="engine.activeChapterTab() === 'summary'"
-            [class.shadow-md]="engine.activeChapterTab() === 'summary'"
-            [class.text-[#828c9b]]="engine.activeChapterTab() !== 'summary'"
-            class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 active:scale-95">
-            <span>📖 Chapter Summary</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="engine.setChapterTab('algorithms')"
-            [class.bg-(--color-blue)]="engine.activeChapterTab() === 'algorithms'"
-            [class.text-white]="engine.activeChapterTab() === 'algorithms'"
-            [class.shadow-md]="engine.activeChapterTab() === 'algorithms'"
-            [class.text-[#828c9b]]="engine.activeChapterTab() !== 'algorithms'"
-            class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 active:scale-95">
-            <span>⚡ Algorithms ({{ chapterAlgorithms().length }})</span>
-          </button>
-        </div>
-
-      </div>
+    <div class="space-y-6 w-full pb-10">
 
       <!-- TAB 1: CHAPTER SUMMARY -->
       @if (engine.activeChapterTab() === 'summary') {
@@ -91,85 +37,80 @@ import { AlgorithmMetadata } from '../../core/models/algorithm.model';
 
       <!-- TAB 2: ALGORITHMS LIST FOR THIS CHAPTER -->
       @if (engine.activeChapterTab() === 'algorithms') {
-        <div class="space-y-4">
+        <div class="space-y-5">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-white font-mono flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-(--color-green)"></span>
+            <h3 class="text-base sm:text-lg font-bold text-white font-mono flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#6141ac] shadow-[0_0_8px_rgba(97,65,172,0.8)]"></span>
               <span>Algorithms in Chapter {{ currentChapter().number }}</span>
             </h3>
-            <span class="text-xs text-[#828c9b] font-mono">{{ chapterAlgorithms().length }} Available</span>
+            <span class="text-xs text-silver-400 font-mono bg-[#19191c] px-3 py-1 rounded-full border border-white/10">
+              {{ chapterAlgorithms().length }} Available
+            </span>
           </div>
 
           @if (chapterAlgorithms().length === 0) {
-            <div class="p-8 rounded-3xl bg-charcoal-850 border border-charcoal-border text-center space-y-3">
+            <div class="p-8 rounded-3xl bg-[#19191c] border border-white/10 text-center space-y-3">
               <span class="text-3xl">📖</span>
               <h4 class="text-base font-bold text-white">Theoretical Chapter &bull; فصل نظري ومفاهيمي</h4>
-              <p class="text-xs text-[#828c9b] max-w-md mx-auto leading-relaxed">
+              <p class="text-xs text-silver-400 max-w-md mx-auto leading-relaxed">
                 الفصل الأول مخصص للمفاهيم النظرية التأسيسية (تعريف الخوارزمية، دورة حل المشكلات، خوارزمية إقليدس، وتجربة تفوق الخوارزمية على عتاد أسرع بـ 100 مرة). يرجى الاطلاع على تبويب ملخص الفصل.
               </p>
               <button
                 type="button"
                 (click)="engine.setChapterTab('summary')"
-                class="px-4 py-2 rounded-xl bg-(--color-blue) text-white text-xs font-bold transition hover:brightness-110 active:scale-95">
+                class="px-6 py-2.5 rounded-full bg-[#6141ac] hover:bg-[#704ec0] text-white text-xs font-semibold transition shadow-lg shadow-[#6141ac]/25 active:scale-95 cursor-pointer">
                 قراءة ملخص الفصل الأول ➔
               </button>
             </div>
           } @else {
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               @for (algo of chapterAlgorithms(); track algo.id) {
                 <div
                   (click)="onSelectAlgorithm(algo)"
-                  class="bg-charcoal-850 border border-charcoal-border hover:border-(--color-blue)/60 rounded-2xl p-5 sm:p-6 transition-all duration-300 flex flex-col justify-between group cursor-pointer hover:shadow-xl hover:shadow-(--color-blue)/10 relative overflow-hidden">
+                  class="bg-[#19191c] border border-white/10 hover:border-[#6141ac]/70 rounded-2xl p-4 sm:p-5 transition-all duration-300 flex flex-col justify-between group cursor-pointer hover:shadow-xl hover:shadow-[#6141ac]/15 relative overflow-hidden">
                   
                   <div>
                     <!-- Header badges -->
                     <div class="flex items-center justify-between gap-2 mb-3">
                       <span
-                        class="px-2.5 py-1 rounded-lg bg-(--color-blue)/15 text-(--color-blue) border border-(--color-blue)/30 text-xs font-mono font-bold">
-                        Chapter {{ algo.chapterNumber }}
+                        class="px-2.5 py-0.5 rounded-full bg-[#6141ac]/15 text-[#8667d4] border border-[#6141ac]/40 text-[11px] font-mono font-bold">
+                        Ch. {{ algo.chapterNumber }}
                       </span>
 
-                      <div class="flex items-center gap-1.5">
-                        @if (algo.videoUrl) {
-                          <span
-                            class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono flex items-center gap-1 font-arabic"
-                            title="يتوفر فيديو شرح تفاعلي">
-                            <span>📺</span>
-                            <span>فيديو</span>
-                          </span>
-                        }
+                      @if (algo.videoUrl) {
                         <span
-                          class="px-2.5 py-0.5 rounded-md bg-charcoal-950 text-[10px] text-[#828c9b] font-mono border border-charcoal-border">
-                          {{ algo.categoryAr }}
+                          class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono flex items-center gap-1 font-arabic"
+                          title="يتوفر فيديو شرح تفاعلي">
+                          <span>📺</span>
+                          <span>فيديو</span>
                         </span>
-                      </div>
+                      }
                     </div>
 
                     <!-- Titles -->
                     <div class="space-y-1 mb-3">
-                      <h4 class="text-lg font-bold text-white group-hover:text-(--color-blue) transition-colors flex items-center justify-between">
-                        <span>{{ algo.nameEn }}</span>
-                        <span class="text-sm font-arabic font-semibold text-[#828c9b]">{{ algo.nameAr }}</span>
+                      <h4 class="text-base sm:text-lg font-bold text-white group-hover:text-[#8667d4] transition-colors">
+                        {{ algo.nameEn }}
                       </h4>
-                      <span class="text-[11px] font-mono text-(--color-blue) block">{{ algo.chapterTitle }}</span>
-                      <p class="text-xs text-[#828c9b] font-arabic leading-relaxed line-clamp-2 mt-1">
+                      <span class="text-xs font-arabic font-semibold text-silver-400 block">{{ algo.nameAr }}</span>
+                      <p class="text-xs text-silver-400 font-arabic leading-relaxed line-clamp-2 pt-1">
                         {{ algo.descriptionAr }}
                       </p>
                     </div>
 
                     <!-- Complexity Badges -->
-                    <div class="grid grid-cols-3 gap-1.5 my-3.5 pt-3 border-t border-charcoal-border/60 text-center font-mono text-xs">
-                      <div class="p-2 rounded-xl bg-charcoal-950 border border-charcoal-border">
-                        <span class="text-[10px] text-[#828c9b] block font-sans">Best</span>
-                        <span class="font-bold text-(--color-green) text-[11px]">{{ algo.timeComplexity.best }}</span>
+                    <div class="grid grid-cols-3 gap-1.5 my-3 pt-3 border-t border-white/10 text-center font-mono text-[11px]">
+                      <div class="p-1.5 rounded-lg bg-[#070709]/80 border border-white/10">
+                        <span class="text-[9px] text-silver-500 block font-sans">Best</span>
+                        <span class="font-bold text-emerald-400">{{ algo.timeComplexity.best }}</span>
                       </div>
-                      <div class="p-2 rounded-xl bg-charcoal-950 border border-charcoal-border">
-                        <span class="text-[10px] text-[#828c9b] block font-sans">Average</span>
-                        <span class="font-bold text-(--color-beige) text-[11px]">{{ algo.timeComplexity.average }}</span>
+                      <div class="p-1.5 rounded-lg bg-[#070709]/80 border border-white/10">
+                        <span class="text-[9px] text-silver-500 block font-sans">Avg</span>
+                        <span class="font-bold text-[#f4f5e8]">{{ algo.timeComplexity.average }}</span>
                       </div>
-                      <div class="p-2 rounded-xl bg-charcoal-950 border border-charcoal-border">
-                        <span class="text-[10px] text-[#828c9b] block font-sans">Worst</span>
-                        <span class="font-bold text-rose-400 text-[11px]">{{ algo.timeComplexity.worst }}</span>
+                      <div class="p-1.5 rounded-lg bg-[#070709]/80 border border-white/10">
+                        <span class="text-[9px] text-silver-500 block font-sans">Worst</span>
+                        <span class="font-bold text-rose-400">{{ algo.timeComplexity.worst }}</span>
                       </div>
                     </div>
                   </div>
@@ -178,8 +119,8 @@ import { AlgorithmMetadata } from '../../core/models/algorithm.model';
                   <button
                     type="button"
                     (click)="onSelectAlgorithm(algo)"
-                    class="w-full py-2.5 rounded-xl bg-(--color-blue) hover:brightness-110 text-white text-xs font-bold transition shadow-md shadow-(--color-blue)/20 flex items-center justify-center gap-2 group-hover:scale-[1.01] active:scale-95 font-arabic mt-1">
-                    <span>فتح المحاكي المرئي</span>
+                    class="w-full py-2 rounded-full bg-[#6141ac] hover:bg-[#704ec0] text-white text-xs font-semibold transition shadow-md shadow-[#6141ac]/25 flex items-center justify-center gap-2 group-hover:scale-[1.01] active:scale-95 font-arabic mt-1 cursor-pointer">
+                    <span>فتح المحاكي</span>
                     <span>➔</span>
                   </button>
 

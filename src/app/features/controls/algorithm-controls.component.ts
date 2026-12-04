@@ -57,6 +57,10 @@ export class AlgorithmControlsComponent {
 
   toggleCustomInput(): void {
     this.isInputExpanded.update((v) => !v);
+    if (this.isInputExpanded()) {
+      this.customInputText.set(this.engine.currentArray().join(', '));
+      this.searchTargetInput.set(this.engine.searchTarget());
+    }
     this.inputErrorMessage.set(null);
   }
 
@@ -75,22 +79,33 @@ export class AlgorithmControlsComponent {
     this.isInputExpanded.set(false);
   }
 
+  private getSourceArrayForPreset(): number[] | undefined {
+    const parsed = this.engine.parseArrayFromString(this.customInputText());
+    if (parsed.success && parsed.numbers && parsed.numbers.length >= 2) {
+      return parsed.numbers;
+    }
+    return undefined;
+  }
+
   setRandomArray(): void {
-    this.engine.generateRandomArray(6);
+    const count = this.engine.currentArray().length >= 3 ? this.engine.currentArray().length : 6;
+    this.engine.generateRandomArray(count);
     this.customInputText.set(this.engine.currentArray().join(', '));
     this.searchTargetInput.set(this.engine.searchTarget());
     this.inputErrorMessage.set(null);
   }
 
   setReversedArray(): void {
-    this.engine.generateReversedArray(6);
+    const source = this.getSourceArrayForPreset();
+    this.engine.generateReversedArray(6, source);
     this.customInputText.set(this.engine.currentArray().join(', '));
     this.searchTargetInput.set(this.engine.searchTarget());
     this.inputErrorMessage.set(null);
   }
 
   setNearlySortedArray(): void {
-    this.engine.generateNearlySortedArray();
+    const source = this.getSourceArrayForPreset();
+    this.engine.generateNearlySortedArray(source);
     this.customInputText.set(this.engine.currentArray().join(', '));
     this.searchTargetInput.set(this.engine.searchTarget());
     this.inputErrorMessage.set(null);

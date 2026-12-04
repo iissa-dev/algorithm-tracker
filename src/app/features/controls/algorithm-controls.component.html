@@ -1,12 +1,12 @@
-<div class="bg-[#0e111a] border border-[#23283c] rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+<div class="bg-[#19191c] border-t border-white/10 px-4 py-3 space-y-2.5">
 
   <!-- Progress Bar & Scrubber -->
   <div class="space-y-1">
-    <div class="flex items-center justify-between text-xs text-[#828c9b]">
+    <div class="flex items-center justify-between text-xs text-silver-400">
       <span class="font-arabic font-medium text-[#c9d2dc]">
         مؤشر التقدم
       </span>
-      <span dir="ltr" class="text-[var(--color-blue)] font-bold font-mono text-xs">
+      <span dir="ltr" class="text-[#8667d4] font-bold font-mono text-xs">
         {{ progressPct() }}% ({{ (currentStepIndex()) + 1 }} / {{ totalSteps() }})
       </span>
     </div>
@@ -19,7 +19,7 @@
         [max]="totalSteps() - 1"
         [value]="currentStepIndex()"
         (input)="onProgressScrub($event)"
-        class="w-full h-2 bg-[#06070b] rounded-lg appearance-none cursor-pointer accent-[var(--color-blue)] border border-[#23283c] focus:outline-none focus:ring-2 focus:ring-[var(--color-blue)]/40"
+        class="w-full h-2 bg-[#070709] rounded-lg appearance-none cursor-pointer accent-[#6141ac] border border-white/10 focus:outline-none focus:ring-2 focus:ring-[#6141ac]/40"
       />
     </div>
   </div>
@@ -164,6 +164,7 @@
           <input
             id="customInput"
             type="text"
+            dir="ltr"
             [ngModel]="customInputText()"
             (ngModelChange)="customInputText.set($event)"
             placeholder="مثال: 50, 15, 30, 8, 92"

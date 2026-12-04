@@ -51,4 +51,26 @@ describe('AlgorithmEngineService', () => {
     expect(service.selectedAlgorithmId()).toBe('sequential-search');
     expect(service.currentAlgorithm().metadata.chapterNumber).toBe(3);
   });
+
+  it('should restore the default array when switching from euclidean-gcd to quick-sort', () => {
+    service.openVisualizer('euclidean-gcd');
+    expect(service.currentArray()).toEqual([32, 80]);
+
+    service.openVisualizer('quick-sort');
+    expect(service.selectedAlgorithmId()).toBe('quick-sort');
+    expect(service.currentArray()).toEqual([29, 10, 14, 37, 13]);
+    expect(service.steps()[0].array).toEqual([29, 10, 14, 37, 13]);
+  });
+
+  it('should reverse and nearly-sort custom user array elements', () => {
+    const res = service.setCustomArrayFromString('١٠, 50؛ 30 20');
+    expect(res.success).toBe(true);
+    expect(service.currentArray()).toEqual([10, 50, 30, 20]);
+
+    service.generateReversedArray(6, service.currentArray());
+    expect(service.currentArray()).toEqual([50, 30, 20, 10]);
+
+    service.generateNearlySortedArray(service.currentArray());
+    expect(service.currentArray()).toEqual([10, 30, 20, 50]);
+  });
 });

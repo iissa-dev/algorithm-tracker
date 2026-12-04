@@ -10,6 +10,7 @@ import { InsertionSortStrategy } from '../algorithms/insertion-sort.strategy';
 import { MergeSortStrategy } from '../algorithms/merge-sort.strategy';
 import { QuickSortStrategy } from '../algorithms/quick-sort.strategy';
 import { SequentialSearchStrategy } from '../algorithms/sequential-search.strategy';
+import { EuclideanGcdStrategy } from '../algorithms/euclidean-gcd.strategy';
 
 export interface ChapterInfo {
   number: number;
@@ -22,6 +23,9 @@ export interface ChapterInfo {
   badgeColor: string;
 }
 
+const DEFAULT_SORT_ARRAY = [29, 10, 14, 37, 13];
+const DEFAULT_GCD_ARRAY = [32, 80];
+
 @Injectable({
   providedIn: 'root',
 })
@@ -32,7 +36,7 @@ export class AlgorithmEngineService implements OnDestroy {
   readonly selectedChapterNumber = signal<number>(2);
   readonly activeChapterTab = signal<'summary' | 'algorithms'>('summary');
 
-  readonly currentArray = signal<number[]>([29, 10, 14, 37, 13]);
+  readonly currentArray = signal<number[]>([...DEFAULT_SORT_ARRAY]);
   readonly searchTarget = signal<number>(14); // For Sequential Search
   readonly selectedAlgorithmId = signal<string>('insertion-sort');
   readonly selectedLanguage = signal<SupportedLanguage>('pseudocode');
@@ -49,7 +53,7 @@ export class AlgorithmEngineService implements OnDestroy {
       descriptionEn: 'Algorithm Definition, Problem-Solving Lifecycle, Correctness vs Efficiency, Euclidean GCD, and the 100x Hardware vs Algorithm Benchmark.',
       descriptionAr: 'تعريف الخوارزمية، دورة حياة حل المشكلات، الصحة والكفاءة، خوارزمية إقليدس GCD، ومقارنة تفوق الخوارزمية على عتاد أسرع بـ 100 مرة.',
       topics: ['Algorithm Definition', 'Problem-Solving Process', 'Correctness & Efficiency', 'Euclidean GCD', 'Hardware vs Algorithm Scaling'],
-      algorithmIds: [],
+      algorithmIds: ['euclidean-gcd'],
       badgeColor: 'var(--color-beige)',
     },
     {
@@ -119,7 +123,9 @@ export class AlgorithmEngineService implements OnDestroy {
     const algoId = this.selectedAlgorithmId();
     const lang = this.selectedLanguage();
 
-    if (algoId === 'insertion-sort') {
+    if (algoId === 'euclidean-gcd') {
+      return EuclideanGcdStrategy.getHighlightedLine(step.lineCodeNumber, lang);
+    } else if (algoId === 'insertion-sort') {
       return InsertionSortStrategy.getHighlightedLine(step.lineCodeNumber, lang);
     } else if (algoId === 'merge-sort') {
       return MergeSortStrategy.getHighlightedLine(step.lineCodeNumber, lang);
@@ -139,6 +145,18 @@ export class AlgorithmEngineService implements OnDestroy {
 
   openVisualizer(algorithmId: string): void {
     this.pause();
+    if (algorithmId === 'euclidean-gcd') {
+      if (this.currentArray().length !== 2) {
+        this.currentArray.set([...DEFAULT_GCD_ARRAY]);
+      }
+    } else if (
+      this.selectedAlgorithmId() === 'euclidean-gcd' ||
+      (this.currentArray().length === 2 &&
+        this.currentArray()[0] === DEFAULT_GCD_ARRAY[0] &&
+        this.currentArray()[1] === DEFAULT_GCD_ARRAY[1])
+    ) {
+      this.currentArray.set([...DEFAULT_SORT_ARRAY]);
+    }
     this.selectedAlgorithmId.set(algorithmId);
     const algo = this.registry.get(algorithmId);
     if (algo?.metadata?.chapterNumber) {
@@ -264,21 +282,39 @@ export class AlgorithmEngineService implements OnDestroy {
     return { success: true };
   }
 
-  setCustomArrayFromString(input: string): { success: boolean; message?: string } {
+  parseArrayFromString(input: string): { success: boolean; numbers?: number[]; message?: string } {
     if (!input || input.trim().length === 0) {
       return { success: false, message: 'أدخل أرقاماً مفصولة بفواصل' };
     }
-    const parts = input
-      .split(/[\s,،]+/)
+    const normalized = input
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+
+    const parts = normalized
+      .split(/[\s,،;؛]+/)
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
 
     const nums = parts.map(Number);
-    if (nums.some((n) => isNaN(n))) {
+    if (nums.some((n) => isNaN(n) || !isFinite(n))) {
       return { success: false, message: 'أرقام غير صالحة' };
     }
+    if (nums.length < 2) {
+      return { success: false, message: 'يجب إدخال رقمين على الأقل' };
+    }
+    if (nums.length > 16) {
+      return { success: false, message: 'الحد الأقصى 16 رقماً' };
+    }
 
-    return this.setCustomArray(nums);
+    return { success: true, numbers: nums.map((n) => Math.round(n)) };
+  }
+
+  setCustomArrayFromString(input: string): { success: boolean; message?: string } {
+    const parsed = this.parseArrayFromString(input);
+    if (!parsed.success || !parsed.numbers) {
+      return { success: false, message: parsed.message };
+    }
+    return this.setCustomArray(parsed.numbers);
   }
 
   generateRandomArray(count = 6): void {
@@ -289,19 +325,31 @@ export class AlgorithmEngineService implements OnDestroy {
     this.currentStepIndex.set(0);
   }
 
-  generateReversedArray(count = 6): void {
+  generateReversedArray(count = 6, source?: number[]): void {
     this.pause();
-    const newArr = Array.from({ length: count }, (_, i) => (count - i) * 12 + 10);
+    const newArr =
+      source && source.length >= 2
+        ? [...source].sort((a, b) => b - a)
+        : Array.from({ length: count }, (_, i) => (count - i) * 12 + 10);
     this.currentArray.set(newArr);
     this.searchTarget.set(newArr[newArr.length - 1]);
     this.currentStepIndex.set(0);
   }
 
-  generateNearlySortedArray(): void {
+  generateNearlySortedArray(source?: number[]): void {
     this.pause();
-    const newArr = [12, 18, 25, 22, 39, 45];
+    let newArr: number[];
+    if (source && source.length >= 2) {
+      newArr = [...source].sort((a, b) => a - b);
+      const swapIdx = Math.max(0, Math.floor(newArr.length / 2) - 1);
+      if (swapIdx + 1 < newArr.length) {
+        [newArr[swapIdx], newArr[swapIdx + 1]] = [newArr[swapIdx + 1], newArr[swapIdx]];
+      }
+    } else {
+      newArr = [12, 18, 25, 22, 39, 45];
+    }
     this.currentArray.set(newArr);
-    this.searchTarget.set(25);
+    this.searchTarget.set(newArr[Math.floor(newArr.length / 2)]);
     this.currentStepIndex.set(0);
   }
 

@@ -1,7 +1,7 @@
 <div class="bg-[#19191c] border border-white/10 rounded-2xl overflow-hidden shadow-xl flex flex-col h-full">
 
   <!-- Header with Language Selector Tabs & Copy -->
-  <div class="flex items-center justify-between border-b border-white/10 px-3 py-2 bg-[#070709]/60 gap-2">
+  <div class="flex items-center justify-between border-b border-white/10 px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[#070709]/60 gap-2">
     <div class="flex items-center gap-1.5">
       <span class="text-xs">💻</span>
       <span class="text-[11px] sm:text-xs font-bold text-[#c9d2dc] uppercase tracking-wider font-mono">
@@ -62,7 +62,7 @@
   </div>
 
   <!-- Synchronized Code Area with Active Line Highlighter -->
-  <div class="p-2.5 sm:p-3 overflow-y-auto overflow-x-auto font-mono text-[11px] sm:text-xs text-[#c9d2dc] space-y-0.5 flex-1 max-h-[220px] sm:max-h-[320px] lg:max-h-[560px] bg-[#070709]/60">
+  <div class="p-1.5 sm:p-3 overflow-y-auto overflow-x-auto font-mono text-[10px] sm:text-xs leading-tight sm:leading-normal text-[#c9d2dc] space-y-0 sm:space-y-0.5 flex-1 max-h-[155px] sm:max-h-[320px] lg:max-h-[560px] bg-[#070709]/60">
     @for (line of codeLines(); track $index) {
       @let lineNum = $index + 1;
       @let isActive = lineNum === activeLine();
@@ -97,8 +97,8 @@
     }
   </div>
 
-  <!-- Algorithm Complexity Footer -->
-  <div class="border-t border-[#23283c] p-2 sm:p-2.5 bg-[#06070b]/80 flex flex-wrap items-center justify-between gap-1.5 text-[10px] sm:text-[11px]" dir="ltr">
+  <!-- Algorithm Complexity Footer (hidden on mobile to fit code + animation without scroll) -->
+  <div class="hidden sm:flex border-t border-[#23283c] p-2 sm:p-2.5 bg-[#06070b]/80 flex-wrap items-center justify-between gap-1.5 text-[10px] sm:text-[11px]" dir="ltr">
     <div class="flex items-center gap-1.5">
       <span class="text-[#828c9b]">Worst:</span>
       <span class="font-mono font-bold text-rose-400">{{ currentAlgorithm().metadata.timeComplexity.worst }}</span>

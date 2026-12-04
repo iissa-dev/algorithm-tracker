@@ -1,21 +1,21 @@
-<div class="bg-[#19191c] border-b border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5" dir="rtl">
+<div class="bg-[#19191c] border-b border-white/10 px-2.5 py-1.5 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2.5" dir="rtl">
   
   <!-- Phase Badge & Explanation Text -->
-  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+  <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
     <span
       [class]="phaseBadgeClass()"
-      class="text-xs font-bold px-3 py-0.5 rounded-full border font-arabic transition-all duration-200 shrink-0"
+      class="text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 rounded-full border font-arabic transition-all duration-200 shrink-0"
     >
       {{ currentStep()?.phaseNameAr || 'الخطوة' }}
     </span>
 
-    <p class="text-sm text-white font-arabic leading-relaxed font-medium">
+    <p class="text-xs sm:text-sm text-white font-arabic leading-snug sm:leading-relaxed font-medium line-clamp-2 sm:line-clamp-none">
       {{ currentStep()?.descriptionAr || 'ابدأ الخطوات لمتابعة الشرح.' }}
     </p>
   </div>
 
-  <!-- Step number badge -->
-  <div class="flex items-center gap-1.5 text-xs text-silver-400 shrink-0">
+  <!-- Step number badge (hidden on mobile; shown in controls) -->
+  <div class="hidden sm:flex items-center gap-1.5 text-xs text-silver-400 shrink-0">
     <span dir="ltr" class="px-2.5 py-0.5 rounded-full bg-[#070709] text-[#a58be6] border border-white/10 font-bold font-mono">
       {{ (currentStep()?.stepIndex ?? 0) + 1 }} / {{ currentStep()?.totalSteps || 1 }}
     </span>

@@ -25,16 +25,16 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
     <section
       (touchstart)="onTouchStart($event)"
       (touchend)="onTouchEnd($event)"
-      class="relative w-full h-[calc(100dvh-4rem)] overflow-y-auto sm:overflow-hidden bg-[#070709] flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-4 sm:py-0">
+      class="relative w-full h-[calc(100dvh-4.0625rem)] overflow-y-auto overflow-x-hidden sm:overflow-hidden bg-[#070709] flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-4 sm:py-0">
 
-      <!-- Subtle Tailwind Bottom Neon Glow (#210d41 + #6141ac, soft & non-glaring) -->
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute -bottom-36 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl h-72 sm:h-80 rounded-full bg-[radial-gradient(ellipse_at_center,_rgba(97,65,172,0.22)_0%,_rgba(33,13,65,0.48)_45%,_transparent_75%)] blur-3xl">
-      </div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 max-w-5xl h-px bg-gradient-to-r from-transparent via-[#6141ac]/45 to-transparent">
+      <!-- Subtle Tailwind Bottom Neon Glow (#210d41 + #6141ac, clipped so it never adds bottom scroll space) -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          class="absolute -bottom-36 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl h-72 sm:h-80 rounded-full bg-[radial-gradient(ellipse_at_center,_rgba(97,65,172,0.22)_0%,_rgba(33,13,65,0.48)_45%,_transparent_75%)] blur-3xl">
+        </div>
+        <div
+          class="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 max-w-5xl h-px bg-gradient-to-r from-transparent via-[#6141ac]/45 to-transparent">
+        </div>
       </div>
 
       <!-- Main Stage Grid: Left Vertical Progress Rail + Center Chapter Showcase -->

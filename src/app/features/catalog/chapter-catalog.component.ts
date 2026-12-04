@@ -25,7 +25,7 @@ import { AlgorithmEngineService } from '../../core/services/algorithm-engine.ser
     <section
       (touchstart)="onTouchStart($event)"
       (touchend)="onTouchEnd($event)"
-      class="relative w-full h-[calc(100dvh-4.0625rem)] overflow-y-auto overflow-x-hidden sm:overflow-hidden bg-[#070709] flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-4 sm:py-0">
+      class="relative w-full h-[calc(100dvh-4.0625rem)] overflow-hidden bg-[#070709] flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-3 sm:py-0">
 
       <!-- Subtle Tailwind Bottom Neon Glow (#210d41 + #6141ac, clipped so it never adds bottom scroll space) -->
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
